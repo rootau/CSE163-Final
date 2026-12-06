@@ -1,6 +1,7 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
+import numpy as np
 from pathlib import Path
 # print statements are used to represent tests
 
@@ -8,6 +9,8 @@ from pathlib import Path
 def make_congress(senate: pd.DataFrame, house: pd.DataFrame) -> pd.DataFrame:
     """
     Combines the Senate and House dataframes into a single dataframe
+    Creates a new column called "Matching Congress" that indicates whether the
+    party in control of the Senate and House is the same.
     """
     # Merge the two dataframes on the 'Start Date' and 'End Date' columns
     congress = pd.merge(
@@ -24,7 +27,7 @@ def make_congress(senate: pd.DataFrame, house: pd.DataFrame) -> pd.DataFrame:
                              'Democrats_House': 'House Democrats',
                              'Republicans_House': 'House Republicans'},
                     inplace=True)
-
+    congress['Matching Congress'] = congress['Party'] == congress['Majority']
     return congress
 
 
@@ -46,6 +49,16 @@ def make_ordersvscongress(orders: pd.DataFrame,
     orders_vs_congress = congress.copy()
     orders_vs_congress["Orders"] = counts
     return orders_vs_congress
+
+def add_divided(ordersvscongress: pd.DataFrame, president_parties: np.ndarray) -> pd.DataFrame:
+    """
+    Adds a column to the orders_vs_congress dataframe that indicates whether
+    the Congress was with the president
+    """
+    president = pd.Series(president_parties)
+    ordersvscongress['Divided_House'] = ordersvscongress['Majority'] != president
+    ordersvscongress['Divided_Senate'] = ordersvscongress['Party'] != president
+    return ordersvscongress
 
 
 def make_ordersvsapprovalavg(orders: pd.DataFrame,
@@ -128,15 +141,27 @@ def make_orderscongressgraph(orders_vs_congress: pd.DataFrame) -> plt.figure:
     during each Congress
     """
     sns.set_theme()
-    fig, ax = plt.subplots(2, 1, figsize=(12, 8))
+    fig, ax = plt.subplots(2, 3, figsize=(24, 16))
     sns.barplot(x="Number", y="Orders", hue="Senate Democrats",
-                data=orders_vs_congress, ax=ax[0])
+                data=orders_vs_congress, ax=ax[0][0])
     sns.barplot(x="Number", y="Orders", hue="House Democrats",
-                data=orders_vs_congress, ax=ax[1])
-    ax[0].set_title("Executive Orders Signed by Congress, hued by Senate")
-    ax[1].set_title("Executive Orders Signed by Congress, hued by House")
-    ax[0].tick_params(axis="x", labelrotation=90)
-    ax[1].tick_params(axis="x", labelrotation=90)
+                data=orders_vs_congress, ax=ax[0][1])
+    sns.barplot(x="Number", y="Orders", hue="Matching Congress",
+                data=orders_vs_congress, ax=ax[1][0])
+    sns.barplot(x="Number", y="Orders", hue="Divided_Senate",
+                data=orders_vs_congress, ax=ax[1][1])
+    sns.barplot(x="Number", y="Orders", hue="Divided_House",
+                data=orders_vs_congress, ax=ax[1][2])
+    ax[0][0].set_title("Executive Orders Signed by Congress, hued by Senate")
+    ax[0][1].set_title("Executive Orders Signed by Congress, hued by House")
+    ax[0][0].tick_params(axis="x", labelrotation=90)
+    ax[0][1].tick_params(axis="x", labelrotation=90)
+    ax[1][0].set_title("Executive Orders Signed by Congress, hued by Matching Congress")
+    ax[1][1].set_title("Executive Orders Signed by Congress, hued by Divided Senate")
+    ax[1][2].set_title("Executive Orders Signed by Congress, hued by Divided House")
+    ax[1][0].tick_params(axis="x", labelrotation=90)
+    ax[1][1].tick_params(axis="x", labelrotation=90)
+    ax[1][2].tick_params(axis="x", labelrotation=90)
     fig.subplots_adjust(hspace=0.5)
     return fig
 
@@ -175,8 +200,8 @@ def make_ordersapprovalmonthlygraph(orders_vs_approval:
     """
     sns.set_theme()
     fig, ax = plt.subplots(2, 1, figsize=(12, 8))
-    orders_vs_approval["Year-Month"] = orders_vs_approval
-    ["Year-Month"].astype(str)
+    orders_vs_approval["Year-Month"] = orders_vs_approval[
+        "Year-Month"].astype(str)
     sns.lineplot(x="Year-Month", y="Orders", data=orders_vs_approval, ax=ax[0])
     sns.barplot(x="Year-Month", y="Orders", data=orders_vs_approval, ax=ax[1])
     ax1 = ax[1].twinx()
@@ -205,10 +230,31 @@ def main():
                                                        "End Date"])
     orders = pd.read_csv(orders_path, parse_dates=["signing_date"])
 
+    president_affiliation = np.array(["Democrats", "Democrats", "Democrats",
+                                      "Democrats", "Democrats", "Democrats",
+                                      "Democrats", "Democrats", "Democrats",
+                                      "Repulicans", "Republicans",
+                                      "Republicans", "Republicans",
+                                      "Democrats", "Democrats", "Democrats",
+                                      "Democrats", "Republicans",
+                                      "Republicans", "Republicans",
+                                      "Republicans",
+                                      "Democrats", "Democrats", "Republicans",
+                                      "Republicans", "Republicans",
+                                      "Republicans", "Republicans",
+                                      "Republicans", "Democrats", "Democrats",
+                                      "Democrats", "Democrats", "Republicans",
+                                      "Republicans", "Republicans",
+                                      "Republicans", "Democrats", "Democrats",
+                                      "Democrats", "Democrats", "Republicans",
+                                      "Republicans", "Democrats", "Democrats",
+                                      "Republicans"])
+
     congress = make_congress(senate, house)
     # print(congress.head())
 
     orders_vs_congress = make_ordersvscongress(orders, congress)
+    orders_vs_congress = add_divided(orders_vs_congress, president_affiliation)
     # print(orders_vs_congress.head())
     president_orders_vs_approval = make_ordersvsapprovalavg(orders, approval)
     # print(president_orders_vs_approval.head())
@@ -218,15 +264,15 @@ def main():
     orders_congress_graph = make_orderscongressgraph(orders_vs_congress)
     orders_congress_graph.savefig(script_dir / "orders_congress_graph.png")
 
-    orders_pres_approval_graph = make_orderspresapprovalgraph
-    (president_orders_vs_approval)
-    orders_pres_approval_graph.savefig
-    (script_dir / "orders_pres_approval_graph.png")
+    orders_pres_approval_graph = make_orderspresapprovalgraph(
+        president_orders_vs_approval)
+    orders_pres_approval_graph.savefig(
+        script_dir / "orders_pres_approval_graph.png")
 
-    orders_monthly_approval_graph = make_ordersapprovalmonthlygraph
-    (monthly_orders_vs_approval)
-    orders_monthly_approval_graph.savefig
-    (script_dir / "orders_monthly_approval_graph.png")
+    orders_monthly_approval_graph = make_ordersapprovalmonthlygraph(
+        monthly_orders_vs_approval)
+    orders_monthly_approval_graph.savefig(
+        script_dir / "orders_monthly_approval_graph.png")
 
 
 if __name__ == "__main__":
