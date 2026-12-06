@@ -102,9 +102,11 @@ def make_ordersvsapprovalmonthly(orders: pd.DataFrame,
     by the average ratings per month and how many orders were signed
     """
     monthly = approval.copy()
+    monthly = monthly.reset_index(drop = True)
     monthly["Year-Month"] = monthly["Start Date"].dt.to_period("M")
-    monthly = monthly.groupby("Year-Month").agg(
+    monthly = monthly.groupby(["Year-Month", "President"]).agg(
         **{
+
             "Start Date": ("Start Date", "min"),
             "End Date": ("End Date", "max"),
             "Average Approval": ("Approving", "mean"),
@@ -133,6 +135,34 @@ def make_ordersvsapprovalmonthly(orders: pd.DataFrame,
     orders_vs_approval = monthly.copy()
     orders_vs_approval["Orders"] = counts
     return orders_vs_approval
+
+def make_ordersperiods(monthordersvsapproval: pd.DataFrame) -> pd.DataFrame:
+    """
+    Creates a new dataframe that contains the number of executive orders
+    signed during each period of their term
+    """
+    periods = monthordersvsapproval.copy()
+
+    periods["President Total"] = (
+            periods.groupby("President")["Orders"].transform("sum")
+    )
+    periods["Order Percentage"] = (
+            periods["Orders"] / periods["President Total"]
+    )
+    periods["Presidency Start"] = (
+        periods.groupby("President")["Start Date"]
+        .transform("min")
+    )
+    month_difference = (
+        ((periods["Start Date"].dt.year -
+        periods["Presidency Start"].dt.year) * 12
+        +
+        (periods["Start Date"].dt.month -
+        periods["Presidency Start"].dt.month)) 
+    )
+    periods["Months Since Start"] = month_difference
+    periods = periods.groupby("Months Since Start")["Order Percentage"].mean().reset_index()
+    return periods
 
 
 def make_orderscongressgraph(orders_vs_congress: pd.DataFrame) -> plt.figure:
@@ -216,6 +246,28 @@ def make_ordersapprovalmonthlygraph(orders_vs_approval:
     ax[1].set_xticks(ax[1].get_xticks()[::12])
     return fig
 
+def make_ordersperiodsgraph(orders_periods: pd.DataFrame) -> plt.figure:
+    """
+    Creates a bar graph of the number of executive orders signed
+    during each period of their term
+    """
+    sns.set_theme()
+    fig, ax = plt.subplots(2, 1, figsize=(16, 12))
+    sns.barplot(x="Months Since Start", y="Order Percentage",
+                 data=orders_periods, ax=ax[0])
+    ax[0].set_title("Executive Orders Signed by Month of Presidency")
+    ax[0].set_xlabel("Months Since Start of Presidency")
+    ax[0].set_ylabel("Percentage of Total Orders Signed")
+    ax[0].tick_params(axis="x", labelrotation=90)
+    single_term = orders_periods.copy()
+    single_term["Months Since Start"] = single_term["Months Since Start"] % 48
+    sns.barplot(x="Months Since Start", y="Order Percentage",
+                 data=single_term, ax=ax[1], errorbar=None)
+    ax[1].set_title("Executive Orders Signed by Month of Presidential Term")
+    ax[1].set_xlabel("Months Since Start of Presidential Term")
+    ax[1].set_ylabel("Percentage of Total Orders Signed")
+    ax[1].tick_params(axis="x", labelrotation=90)
+    return fig
 
 def main():
     # Points directly to the folder where THIS .py script is saved
@@ -260,6 +312,8 @@ def main():
     # print(president_orders_vs_approval.head())
     monthly_orders_vs_approval = make_ordersvsapprovalmonthly(orders, approval)
     # print(monthly_orders_vs_approval.head())
+    orders_periods = make_ordersperiods(monthly_orders_vs_approval)
+    # print(orders_periods.head())
 
     orders_congress_graph = make_orderscongressgraph(orders_vs_congress)
     orders_congress_graph.savefig(script_dir / "orders_congress_graph.png")
@@ -273,6 +327,9 @@ def main():
         monthly_orders_vs_approval)
     orders_monthly_approval_graph.savefig(
         script_dir / "orders_monthly_approval_graph.png")
+
+    orders_periods_graph = make_ordersperiodsgraph(orders_periods)
+    orders_periods_graph.savefig(script_dir / "orders_periods_graph.png")
 
 
 if __name__ == "__main__":
