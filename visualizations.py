@@ -3,6 +3,9 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import numpy as np
 from pathlib import Path
+from scipy.optimize import curve_fit
+from scipy.stats import pearsonr, spearmanr, pointbiserialr
+from sklearn.metrics import r2_score
 # print statements are used to represent tests
 
 
@@ -275,6 +278,49 @@ def make_ordersperiodsgraph(orders_periods: pd.DataFrame) -> plt.figure:
     return fig
 
 
+def orders_congress_correlation(orders_vs_congress: pd.DataFrame) -> dict:
+    """
+    Calculates the correlation between executive orders and congressional affiliation.
+    """
+    orders = orders_vs_congress["Orders"].to_numpy()
+    senate_democrats = orders_vs_congress["Senate Democrats"].to_numpy()
+    house_democrats = orders_vs_congress["House Democrats"].to_numpy()
+    senate_republicans = orders_vs_congress["Senate Republicans"].to_numpy()
+    house_republicans = orders_vs_congress["House Republicans"].to_numpy()
+    matching_congress = orders_vs_congress["Matching Congress"].astype(int).to_numpy()
+    with_president_senate = orders_vs_congress["Divided_Senate"].astype(int).to_numpy()
+    with_president_house = orders_vs_congress["Divided_House"].astype(int).to_numpy()
+
+    correlations = {}
+    correlations["Senate Democrats"] = {
+        "Pearson": pearsonr(orders, senate_democrats),
+        "Spearman": spearmanr(orders, senate_democrats)
+    }
+    correlations["House Democrats"] = {
+        "Pearson": pearsonr(orders, house_democrats),
+        "Spearman": spearmanr(orders, house_democrats)
+    }
+    correlations["Senate Republicans"] = {
+        "Pearson": pearsonr(orders, senate_republicans),
+        "Spearman": spearmanr(orders, senate_republicans)
+    }
+    correlations["House Republicans"] = {
+        "Pearson": pearsonr(orders, house_republicans),
+        "Spearman": spearmanr(orders, house_republicans)
+    }
+    correlations["Matching Congress"] = {
+        "Point-Biserial": pointbiserialr(orders, matching_congress)
+    }
+    correlations["Divided_Senate"] = {
+        "Point-Biserial": pointbiserialr(orders, with_president_senate)
+    }
+    correlations["Divided_House"] = {
+        "Point-Biserial": pointbiserialr(orders, with_president_house)
+    }
+
+    return correlations
+
+
 def main():
     # Points directly to the folder where THIS .py script is saved
     script_dir = Path(__file__).resolve().parent
@@ -336,6 +382,12 @@ def main():
 
     orders_periods_graph = make_ordersperiodsgraph(orders_periods)
     orders_periods_graph.savefig(script_dir / "orders_periods_graph.png")
+
+    correlations = orders_congress_correlation(orders_vs_congress)
+    for category, stats in correlations.items():
+        print(f"{category}:")
+        for name, corr in stats.items():
+            print(f"  {name}: {corr}")
 
 
 if __name__ == "__main__":
