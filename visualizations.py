@@ -280,7 +280,11 @@ def make_ordersperiodsgraph(orders_periods: pd.DataFrame) -> plt.figure:
 
 def orders_congress_correlation(orders_vs_congress: pd.DataFrame) -> dict:
     """
-    Calculates the correlation between executive orders and congressional affiliation.
+    Calculates the correlation between executive orders and congress.
+    Uses Pearson and Spearman correlation for continuous variables
+    and Point-Biserial correlation for binary variables.
+    Returns a dictionary for each correlation
+    Contains the correlation coefficient and p-value for each correlation
     """
     orders = orders_vs_congress["Orders"].to_numpy()
     senate_democrats = orders_vs_congress["Senate Democrats"].to_numpy()
@@ -318,6 +322,53 @@ def orders_congress_correlation(orders_vs_congress: pd.DataFrame) -> dict:
         "Point-Biserial": pointbiserialr(orders, with_president_house)
     }
 
+    return correlations
+
+
+def orders_approval_correlation(pres_orders_vs_approval: pd.DataFrame, month_orders_vs_approval: pd.DataFrame) -> dict:
+    """
+    Calculates the correlation between executive orders and approval ratings.
+    Uses Pearson and Spearman correlation for continuous variables
+    Returns a dictionary for each correlation
+    Contains the correlation coefficient and p-value for each correlation
+    """
+    pres_orders = pres_orders_vs_approval["Orders"].to_numpy()
+    pres_average_approval = pres_orders_vs_approval["Average Approval"].to_numpy()
+    month_orders = month_orders_vs_approval["Orders"].to_numpy()
+    month_average_approval = month_orders_vs_approval["Average Approval"].to_numpy()
+
+    correlations = {}
+    correlations["President Orders vs Average Approval"] = {
+        "Pearson": pearsonr(pres_orders, pres_average_approval),
+        "Spearman": spearmanr(pres_orders, pres_average_approval)
+    }
+    correlations["Monthly Orders vs Average Approval"] = {
+        "Pearson": pearsonr(month_orders, month_average_approval),
+        "Spearman": spearmanr(month_orders, month_average_approval)
+    }
+    return correlations
+
+
+def orders_periods_correlation(orders_periods: pd.DataFrame) -> dict:
+    """
+    Calculates the correlation between executive orders and months
+    since start of presidency.
+    Uses Pearson and Spearman correlation for continuous variables
+    Returns a dictionary for each correlation
+    Contains the correlation coefficient and p-value for each correlation
+    """
+    months_since_start = orders_periods["Months Since Start"].to_numpy()
+    order_percentage = orders_periods["Order Percentage"].to_numpy()
+
+    correlations = {}
+    correlations["Months Since Start vs Order Percentage"] = {
+        "Pearson": pearsonr(months_since_start, order_percentage),
+        "Spearman": spearmanr(months_since_start, order_percentage)
+    }
+    correlations["Months Since Start (Single Term) vs Order Percentage"] = {
+        "Pearson": pearsonr(months_since_start % 48, order_percentage),
+        "Spearman": spearmanr(months_since_start % 48, order_percentage)
+    }
     return correlations
 
 
@@ -383,11 +434,24 @@ def main():
     orders_periods_graph = make_ordersperiodsgraph(orders_periods)
     orders_periods_graph.savefig(script_dir / "orders_periods_graph.png")
 
-    correlations = orders_congress_correlation(orders_vs_congress)
-    for category, stats in correlations.items():
+    congress_correlations = orders_congress_correlation(orders_vs_congress)
+    for category, stats in congress_correlations.items():
         print(f"{category}:")
         for name, corr in stats.items():
             print(f"  {name}: {corr}")
+
+    approval_correlations = orders_approval_correlation(
+        president_orders_vs_approval, monthly_orders_vs_approval)
+    for category, stats in approval_correlations.items():
+        print(f"{category}:")
+        for name, corr in stats.items():
+            print(f"  {name}: {corr}")  
+
+    periods_correlations = orders_periods_correlation(orders_periods)
+    for category, stats in periods_correlations.items():
+        print(f"{category}:")
+        for name, corr in stats.items():
+            print(f"  {name}: {corr}")  
 
 
 if __name__ == "__main__":
