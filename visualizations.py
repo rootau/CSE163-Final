@@ -3,9 +3,10 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import numpy as np
 from pathlib import Path
-from scipy.optimize import curve_fit
+# from scipy.optimize import curve_fit
 from scipy.stats import pearsonr, spearmanr, pointbiserialr
-from sklearn.metrics import r2_score
+# from sklearn.metrics import r2_score
+from tabulate import tabulate
 # print statements are used to represent tests
 
 
@@ -452,6 +453,15 @@ def main():
         print(f"{category}:")
         for name, corr in stats.items():
             print(f"  {name}: {corr}")  
+
+    correlations = congress_correlations | approval_correlations
+    correlations = correlations | periods_correlations
+    table = tabulate(correlations.items(),
+                     headers=["Category", "Correlation"], tablefmt="grid")
+    with open(script_dir / "correlations.txt", "w") as f:
+        f.write(table)
+    # correlations_df = pd.DataFrame.from_dict(correlations, orient='index')
+    # correlations_df.to_csv(script_dir / "correlations.csv", index=False)
 
 
 if __name__ == "__main__":
