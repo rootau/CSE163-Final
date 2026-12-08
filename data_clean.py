@@ -97,7 +97,7 @@ def clean_approval(approval_path: str) -> pd.DataFrame:
     converting data types.
     """
     approval = pd.read_csv(approval_path, encoding="latin1", header=None,
-                           dtype=str, keep_default_na=False)
+                           keep_default_na=False)
 
     columns = [
         "President", "Start Date", "End Date",
@@ -187,6 +187,13 @@ def clean_approval(approval_path: str) -> pd.DataFrame:
     has_party = approval[party_cols].notna().any(axis=1)
 
     approval = approval[has_approval & has_party].copy()
+
+    approval["Approving"] = pd.to_numeric(approval["Approving"], errors="coerce")
+    approval["Disapproving"] = pd.to_numeric(approval["Disapproving"], errors="coerce")
+    approval["Unsure/NoData"] = pd.to_numeric(approval["Unsure/NoData"], errors="coerce")
+    approval["Democrats Approving"] = pd.to_numeric(approval["Democrats Approving"], errors="coerce")
+    approval["Independents Approving"] = pd.to_numeric(approval["Independents Approving"], errors="coerce")
+    approval["Republicans Approving"] = pd.to_numeric(approval["Republicans Approving"], errors="coerce")
 
     return approval
 

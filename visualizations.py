@@ -210,7 +210,7 @@ def make_orderspresapprovalgraph(orders_vs_approval:
     each president's term
     """
     sns.set_theme()
-    fig, ax = plt.subplots(2, 1, figsize=(12, 6))
+    fig, ax = plt.subplots(2, 1, figsize=(12, 12))
     sns.barplot(x="President", y="Orders", hue="Average Approval",
                 data=orders_vs_approval, ax=ax[0])
     sns.barplot(x="President", y="Orders", hue="Average Approval",
