@@ -4,13 +4,13 @@ import numpy as np
 from pathlib import Path
 
 
-
 def clean_senate(senate_path: str) -> pd.DataFrame:
     """
     Cleans the Senate data by extracting relevant information and
-    converting data types. 
+    converting data types.
     """
-    senate = pd.read_csv(senate_path, encoding="latin1", skiprows=range(1, 147))
+    senate = pd.read_csv(senate_path, encoding="latin1",
+                         skiprows=range(1, 147))
     senate["Range"] = senate["Congress"].shift(-1)
     senate = senate.dropna()
     dates = senate["Range"].str.strip("()").str.split(" to ", expand=True)
@@ -97,7 +97,7 @@ def clean_approval(approval_path: str) -> pd.DataFrame:
     converting data types.
     """
     approval = pd.read_csv(approval_path, encoding="latin1", header=None,
-                       dtype=str, keep_default_na=False)
+                           dtype=str, keep_default_na=False)
 
     columns = [
         "President", "Start Date", "End Date",
@@ -137,11 +137,11 @@ def clean_approval(approval_path: str) -> pd.DataFrame:
         if new_row.get("President") and new_row.get("Start Date"):
             result.append(new_row)
 
-
     approval = pd.DataFrame(result, columns=columns)
     approval["Start Date"] = pd.to_datetime(approval["Start Date"],
                                             format="%m/%d/%y")
-    approval["End Date"] = pd.to_datetime(approval["End Date"], format="%m/%d/%y")
+    approval["End Date"] = pd.to_datetime(approval["End Date"],
+                                          format="%m/%d/%y")
 
     approval["Start Date"] = approval["Start Date"].where(
         approval["Start Date"].dt.year <= 2026,
@@ -220,7 +220,7 @@ def main():
     approval = clean_approval(approval_path)
     approval.to_csv(script_dir / "Cleaned_Approval_Rating.csv", index=False)
     orders = clean_orders(orders_path)
-    orders.to_csv(script_dir / "Cleaned_Executive_Orders.csv", index=False) 
+    orders.to_csv(script_dir / "Cleaned_Executive_Orders.csv", index=False)
 
 
 if __name__ == "__main__":
