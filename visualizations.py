@@ -292,9 +292,12 @@ def orders_congress_correlation(orders_vs_congress: pd.DataFrame) -> dict:
     house_democrats = orders_vs_congress["House Democrats"].to_numpy()
     senate_republicans = orders_vs_congress["Senate Republicans"].to_numpy()
     house_republicans = orders_vs_congress["House Republicans"].to_numpy()
-    matching_congress = orders_vs_congress["Matching Congress"].astype(int).to_numpy()
-    with_president_senate = orders_vs_congress["Divided_Senate"].astype(int).to_numpy()
-    with_president_house = orders_vs_congress["Divided_House"].astype(int).to_numpy()
+    matching_congress = orders_vs_congress[
+        "Matching Congress"].astype(int).to_numpy()
+    with_president_senate = orders_vs_congress[
+        "Divided_Senate"].astype(int).to_numpy()
+    with_president_house = orders_vs_congress[
+        "Divided_House"].astype(int).to_numpy()
 
     correlations = {}
     correlations["Senate Democrats"] = {
@@ -326,7 +329,9 @@ def orders_congress_correlation(orders_vs_congress: pd.DataFrame) -> dict:
     return correlations
 
 
-def orders_approval_correlation(pres_orders_vs_approval: pd.DataFrame, month_orders_vs_approval: pd.DataFrame) -> dict:
+def orders_approval_correlation(pres_orders_vs_approval: pd.DataFrame,
+                                month_orders_vs_approval: pd.DataFrame
+                                ) -> dict:
     """
     Calculates the correlation between executive orders and approval ratings.
     Uses Pearson and Spearman correlation for continuous variables
@@ -334,9 +339,11 @@ def orders_approval_correlation(pres_orders_vs_approval: pd.DataFrame, month_ord
     Contains the correlation coefficient and p-value for each correlation
     """
     pres_orders = pres_orders_vs_approval["Orders"].to_numpy()
-    pres_average_approval = pres_orders_vs_approval["Average Approval"].to_numpy()
+    pres_average_approval = pres_orders_vs_approval[
+        "Average Approval"].to_numpy()
     month_orders = month_orders_vs_approval["Orders"].to_numpy()
-    month_average_approval = month_orders_vs_approval["Average Approval"].to_numpy()
+    month_average_approval = month_orders_vs_approval[
+        "Average Approval"].to_numpy()
 
     correlations = {}
     correlations["President Orders vs Average Approval"] = {
@@ -437,22 +444,22 @@ def main():
 
     congress_correlations = orders_congress_correlation(orders_vs_congress)
     for category, stats in congress_correlations.items():
-        print(f"{category}:")
         for name, corr in stats.items():
-            print(f"  {name}: {corr}")
+            congress_correlations[category][name] = "(Correlation: " \
+                f"{float(corr[0])}, p-value: {float(corr[1])})"
 
     approval_correlations = orders_approval_correlation(
         president_orders_vs_approval, monthly_orders_vs_approval)
     for category, stats in approval_correlations.items():
-        print(f"{category}:")
         for name, corr in stats.items():
-            print(f"  {name}: {corr}")  
+            approval_correlations[category][name] = "(Correlation: " \
+                f"{float(corr[0])}, p-value: {float(corr[1])})"
 
     periods_correlations = orders_periods_correlation(orders_periods)
     for category, stats in periods_correlations.items():
-        print(f"{category}:")
         for name, corr in stats.items():
-            print(f"  {name}: {corr}")  
+            periods_correlations[category][name] = "(Correlation: " \
+                f"{float(corr[0])}, p-value: {float(corr[1])})"
 
     correlations = congress_correlations | approval_correlations
     correlations = correlations | periods_correlations
