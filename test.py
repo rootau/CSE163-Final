@@ -1,13 +1,12 @@
 import pandas as pd
-import re
 import numpy as np
 from pathlib import Path
-
+import scipy
 import data_clean as dc
 import visualizations as viz
 
 
-def test_clean_senate(senate_path: str) -> pd.DataFrame:
+def test_clean_senate(senate_path: str) -> None:
     """
     Tests the clean_senate function by checking if the cleaned data
     has the expected columns and data types.
@@ -32,7 +31,7 @@ def test_clean_senate(senate_path: str) -> pd.DataFrame:
     print("Senate is cleaned correctly.")
 
 
-def test_clean_house(house_path: str, senate: pd.DataFrame) -> pd.DataFrame:
+def test_clean_house(house_path: str, senate: pd.DataFrame) -> None:
     """
     Tests the clean_house function by checking if the cleaned data
     has the expected columns and data types.
@@ -57,7 +56,7 @@ def test_clean_house(house_path: str, senate: pd.DataFrame) -> pd.DataFrame:
     print("House is cleaned correctly.")
 
 
-def test_clean_approval(approval_path: str) -> pd.DataFrame:
+def test_clean_approval(approval_path: str) -> None:
     """
     Tests the clean_approval function by checking if the cleaned data
     has the expected columns and data types.
@@ -78,7 +77,7 @@ def test_clean_approval(approval_path: str) -> pd.DataFrame:
     print("Approval is cleaned correctly.")
 
 
-def test_clean_orders(orders_path: str) -> pd.DataFrame:
+def test_clean_orders(orders_path: str) -> None:
     """
     Tests the clean_orders function by checking if the cleaned data
     has the expected columns and data types.
@@ -95,7 +94,7 @@ def test_clean_orders(orders_path: str) -> pd.DataFrame:
     print("Orders is cleaned correctly.")
 
 
-def test_make_congress(senate: pd.DataFrame, house: pd.DataFrame) -> pd.DataFrame:
+def test_make_congress(senate: pd.DataFrame, house: pd.DataFrame) -> None:
     """
     Tests the make_congress function by checking if the cleaned data
     has the expected columns and data types.
@@ -103,12 +102,13 @@ def test_make_congress(senate: pd.DataFrame, house: pd.DataFrame) -> pd.DataFram
     congress = viz.make_congress(senate, house)
     assert (46, 10) == congress.shape, \
         "Congress DataFrame shape is incorrect."
-    assert True == congress["Matching Congress"].iloc[0], \
+    assert 1 == congress["Matching Congress"].iloc[0], \
         "First row Matching Congress is incorrect."
     print("Congress is made correctly.")
 
 
-def test_make_ordersvscongress(orders: pd.DataFrame, congress: pd.DataFrame) -> pd.DataFrame:
+def test_make_ordersvscongress(orders: pd.DataFrame,
+                               congress: pd.DataFrame) -> None:
     """
     Tests the make_ordersvscongress function by checking if the cleaned data
     has the expected columns and data types.
@@ -121,27 +121,31 @@ def test_make_ordersvscongress(orders: pd.DataFrame, congress: pd.DataFrame) -> 
     print("Orders vs Congress is made correctly.")
 
 
-def test_add_divided(orders_vs_congress: pd.DataFrame, president_affiliation: np.ndarray) -> pd.DataFrame:
+def test_add_divided(orders_vs_congress: pd.DataFrame,
+                     president_affiliation: np.ndarray) -> None:
     """
     Tests the add_divided function by checking if the cleaned data
     has the expected columns and data types.
     """
-    orders_vs_congress = viz.add_divided(orders_vs_congress, president_affiliation)
+    orders_vs_congress = viz.add_divided(orders_vs_congress,
+                                         president_affiliation)
     assert (46, 13) == orders_vs_congress.shape, \
-        "Orders vs Congress DataFrame shape is incorrect after adding divided."
-    assert False == orders_vs_congress["Divided_House"].iloc[0], \
+        "Orders vs Congress DataFrame shape is incorrect after adding divided"
+    assert 0 == orders_vs_congress["Divided_House"].iloc[0], \
         "First row Divided_House is incorrect."
-    assert False == orders_vs_congress["Divided_Senate"].iloc[0], \
+    assert 0 == orders_vs_congress["Divided_Senate"].iloc[0], \
         "First row Divided_Senate is incorrect."
     print("Divided column is added correctly.")
 
 
-def test_make_ordersvsapprovalavg(orders: pd.DataFrame, approval: pd.DataFrame) -> pd.DataFrame:
+def test_make_ordersvsapprovalavg(orders: pd.DataFrame,
+                                  approval: pd.DataFrame) -> None:
     """
     Tests the make_ordersvsapprovalavg function by checking if the cleaned data
     has the expected columns and data types.
     """
-    president_orders_vs_approval = viz.make_ordersvsapprovalavg(orders, approval)
+    president_orders_vs_approval = viz.make_ordersvsapprovalavg(orders,
+                                                                approval)
     assert (15, 10) == president_orders_vs_approval.shape, \
         "President Orders vs Approval DataFrame shape is incorrect."
     assert 265 == president_orders_vs_approval["Orders"].iloc[0], \
@@ -149,12 +153,14 @@ def test_make_ordersvsapprovalavg(orders: pd.DataFrame, approval: pd.DataFrame) 
     print("President Orders vs Approval is made correctly.")
 
 
-def test_make_ordersvsapprovalmonthly(orders: pd.DataFrame, approval: pd.DataFrame) -> pd.DataFrame:
+def test_make_ordersvsapprovalmonthly(orders: pd.DataFrame,
+                                      approval: pd.DataFrame) -> None:
     """
-    Tests the make_ordersvsapprovalmonthly function by checking if the cleaned data
-    has the expected columns and data types.
+    Tests the make_ordersvsapprovalmonthly function by checking if the
+    cleaned data has the expected columns and data types.
     """
-    monthly_orders_vs_approval = viz.make_ordersvsapprovalmonthly(orders, approval)
+    monthly_orders_vs_approval = viz.make_ordersvsapprovalmonthly(orders,
+                                                                  approval)
     assert (893, 11) == monthly_orders_vs_approval.shape, \
         "Monthly Orders vs Approval DataFrame shape is incorrect."
     assert 4 == monthly_orders_vs_approval["Orders"].iloc[0], \
@@ -162,7 +168,7 @@ def test_make_ordersvsapprovalmonthly(orders: pd.DataFrame, approval: pd.DataFra
     print("Monthly Orders vs Approval is made correctly.")
 
 
-def test_make_ordersperiods(monthly_orders_vs_approval: pd.DataFrame) -> pd.DataFrame:
+def test_make_ordersperiods(monthly_orders_vs_approval: pd.DataFrame) -> None:
     """
     Tests the make_ordersperiods function by checking if the cleaned data
     has the expected columns and data types.
@@ -170,13 +176,40 @@ def test_make_ordersperiods(monthly_orders_vs_approval: pd.DataFrame) -> pd.Data
     orders_periods = viz.make_ordersperiods(monthly_orders_vs_approval)
     assert (97, 2) == orders_periods.shape, \
         "Orders Periods DataFrame shape is incorrect."
-    assert 0.05341265644870803 == orders_periods["Order Percentage"].iloc[0], \
+    assert 0.05341265644870803 == orders_periods["Order Percentage"
+                                                 ].iloc[0], \
         "First row Order Percentage is incorrect."
     print("Orders Periods is made correctly.")
 
 
+def test_all_correlations(correlations: dict) -> None:
+    """
+    Tests the correlations dictionary by checking if it contains the
+    expected keys and values.
+    """
+    assert isinstance(correlations, dict), \
+        "Correlations must be a dictionary."
+    correlations_df = pd.DataFrame.from_dict(correlations, orient='index')
+    assert (11, 3) == correlations_df.shape
+    assert (0, 3) == correlations_df.dropna().shape
+    assert (8, 3) == correlations_df.dropna(subset=["Pearson"]).shape
+    assert (3, 3) == correlations_df.dropna(subset=["Point-Biserial"]).shape
+    for category, stats in correlations.items():
+        assert isinstance(stats, dict), \
+            f"Stats for category '{category}' must be a dictionary."
+        for name, corr in stats.items():
+            assert isinstance(corr, (scipy.stats._stats_py.PearsonRResult,
+                                     scipy.stats._stats_py.SignificanceResult
+                                     )), \
+                f"Correlation for {name} must be a correlation result."
+            assert -1 <= corr[0] <= 1, \
+                f"Correlation for {name} must be between -1 and 1."
+            assert 0 <= corr[1] <= 1, \
+                f"p-value for {name} must be between 0 and 1."
+    print("Correlations made correctly")
+
+
 def main():
-    # Points directly to the folder where THIS .py script is saved
     script_dir = Path(__file__).resolve().parent
     senate_path = script_dir / "Senate.csv"
     house_path = script_dir / "House.csv"
@@ -196,40 +229,51 @@ def main():
     orders = dc.clean_orders(orders_path)
 
     president_affiliation = np.array(["Democrats", "Democrats", "Democrats",
-                                          "Democrats", "Democrats", "Democrats",
-                                          "Democrats", "Democrats", "Democrats",
-                                          "Repulicans", "Republicans",
-                                          "Republicans", "Republicans",
-                                          "Democrats", "Democrats", "Democrats",
-                                          "Democrats", "Republicans",
-                                          "Republicans", "Republicans",
-                                          "Republicans",
-                                          "Democrats", "Democrats", "Republicans",
-                                          "Republicans", "Republicans",
-                                          "Republicans", "Republicans",
-                                          "Republicans", "Democrats", "Democrats",
-                                          "Democrats", "Democrats", "Republicans",
-                                          "Republicans", "Republicans",
-                                          "Republicans", "Democrats", "Democrats",
-                                          "Democrats", "Democrats", "Republicans",
-                                          "Republicans", "Democrats", "Democrats",
-                                          "Republicans"])
+                                      "Democrats", "Democrats", "Democrats",
+                                      "Democrats", "Democrats", "Democrats",
+                                      "Repulicans", "Republicans",
+                                      "Republicans", "Republicans",
+                                      "Democrats", "Democrats", "Democrats",
+                                      "Democrats", "Republicans",
+                                      "Republicans", "Republicans",
+                                      "Republicans",
+                                      "Democrats", "Democrats", "Republicans",
+                                      "Republicans", "Republicans",
+                                      "Republicans", "Republicans",
+                                      "Republicans", "Democrats", "Democrats",
+                                      "Democrats", "Democrats", "Republicans",
+                                      "Republicans", "Republicans",
+                                      "Republicans", "Democrats", "Democrats",
+                                      "Democrats", "Democrats", "Republicans",
+                                      "Republicans", "Democrats", "Democrats",
+                                      "Republicans"])
     test_make_congress(senate, house)
     congress = viz.make_congress(senate, house)
 
     test_make_ordersvscongress(orders, congress)
     orders_vs_congress = viz.make_ordersvscongress(orders, congress)
     test_add_divided(orders_vs_congress, president_affiliation)
-    orders_vs_congress = viz.add_divided(orders_vs_congress, president_affiliation)
+    orders_vs_congress = viz.add_divided(orders_vs_congress,
+                                         president_affiliation)
 
     test_make_ordersvsapprovalavg(orders, approval)
-    president_orders_vs_approval = viz.make_ordersvsapprovalavg(orders, approval)
+    president_orders_vs_approval = viz.make_ordersvsapprovalavg(orders,
+                                                                approval)
 
     test_make_ordersvsapprovalmonthly(orders, approval)
-    monthly_orders_vs_approval = viz.make_ordersvsapprovalmonthly(orders, approval)
+    monthly_orders_vs_approval = viz.make_ordersvsapprovalmonthly(orders,
+                                                                  approval)
 
     test_make_ordersperiods(monthly_orders_vs_approval)
     orders_periods = viz.make_ordersperiods(monthly_orders_vs_approval)
+
+    congress_correlations = viz.orders_congress_correlation(orders_vs_congress)
+    approval_correlations = viz.orders_approval_correlation(
+        president_orders_vs_approval, monthly_orders_vs_approval)
+    periods_correlations = viz.orders_periods_correlation(orders_periods)
+    correlations = congress_correlations | approval_correlations
+    correlations = correlations | periods_correlations
+    test_all_correlations(correlations)
 
 
 if __name__ == "__main__":
