@@ -129,7 +129,7 @@ def test_add_divided(orders_vs_congress: pd.DataFrame,
     """
     orders_vs_congress = viz.add_divided(orders_vs_congress,
                                          president_affiliation)
-    assert (46, 13) == orders_vs_congress.shape, \
+    assert (46, 14) == orders_vs_congress.shape, \
         "Orders vs Congress DataFrame shape is incorrect after adding divided"
     assert 0 == orders_vs_congress["Divided_House"].iloc[0], \
         "First row Divided_House is incorrect."
@@ -190,10 +190,10 @@ def test_all_correlations(correlations: dict) -> None:
     assert isinstance(correlations, dict), \
         "Correlations must be a dictionary."
     correlations_df = pd.DataFrame.from_dict(correlations, orient='index')
-    assert (11, 3) == correlations_df.shape
+    assert (12, 3) == correlations_df.shape
     assert (0, 3) == correlations_df.dropna().shape
     assert (8, 3) == correlations_df.dropna(subset=["Pearson"]).shape
-    assert (3, 3) == correlations_df.dropna(subset=["Point-Biserial"]).shape
+    assert (4, 3) == correlations_df.dropna(subset=["Point-Biserial"]).shape
     for category, stats in correlations.items():
         assert isinstance(stats, dict), \
             f"Stats for category '{category}' must be a dictionary."
@@ -231,7 +231,7 @@ def main():
     president_affiliation = np.array(["Democrats", "Democrats", "Democrats",
                                       "Democrats", "Democrats", "Democrats",
                                       "Democrats", "Democrats", "Democrats",
-                                      "Repulicans", "Republicans",
+                                      "Republicans", "Republicans",
                                       "Republicans", "Republicans",
                                       "Democrats", "Democrats", "Democrats",
                                       "Democrats", "Republicans",

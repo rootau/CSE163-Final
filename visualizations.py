@@ -62,6 +62,7 @@ def add_divided(ordersvscongress: pd.DataFrame,
     the Congress was with the president
     """
     president = pd.Series(president_parties)
+    ordersvscongress['President'] = president
     ordersvscongress['Divided_House'] = ordersvscongress[
         'Majority'] != president
     ordersvscongress['Divided_Senate'] = ordersvscongress['Party'] != president
@@ -184,6 +185,8 @@ def make_orderscongressgraph(orders_vs_congress: pd.DataFrame) -> plt.figure:
                 data=orders_vs_congress, ax=ax[0][0])
     sns.barplot(x="Number", y="Orders", hue="House Democrats",
                 data=orders_vs_congress, ax=ax[0][1])
+    sns.barplot(x="Number", y="Orders", hue="President",
+                data=orders_vs_congress, ax=ax[0][2])
     sns.barplot(x="Number", y="Orders", hue="Matching Congress",
                 data=orders_vs_congress, ax=ax[1][0])
     sns.barplot(x="Number", y="Orders", hue="Divided_Senate",
@@ -192,8 +195,11 @@ def make_orderscongressgraph(orders_vs_congress: pd.DataFrame) -> plt.figure:
                 data=orders_vs_congress, ax=ax[1][2])
     ax[0][0].set_title("Executive Orders Signed in Congress, hued by Senate")
     ax[0][1].set_title("Executive Orders Signed in Congress, hued by House")
+    ax[0][2].set_title("Executive Orders Signed in Congress, " +
+                       "hued by President party affiliation")
     ax[0][0].tick_params(axis="x", labelrotation=90)
     ax[0][1].tick_params(axis="x", labelrotation=90)
+    ax[0][2].tick_params(axis="x", labelrotation=90)
     ax[1][0].set_title("Executive Orders Signed, split by Matching Congress")
     ax[1][1].set_title("Executive Orders Signed, if Senate with President")
     ax[1][2].set_title("Executive Orders Signed, if House with President")
@@ -211,21 +217,26 @@ def make_orderspresapprovalgraph(orders_vs_approval:
     each president's term
     """
     sns.set_theme()
-    fig, ax = plt.subplots(2, 1, figsize=(12, 12))
+    fig, ax = plt.subplots(3, 1, figsize=(12, 12))
     sns.barplot(x="President", y="Orders", hue="Average Approval",
-                data=orders_vs_approval, ax=ax[0])
+                data=orders_vs_approval, ax=ax[0], legend=False)
     sns.barplot(x="President", y="Orders", hue="Average Approval",
-                data=orders_vs_approval, ax=ax[1])
+                data=orders_vs_approval, ax=ax[1], legend=False)
     ax1 = ax[1].twinx()
     sns.scatterplot(x="President", y="Average Approval",
                     data=orders_vs_approval, ax=ax1)
-    ax[0].set_title
-    ("Executive Orders Signed by President, hued by Average Approval")
-    ax[1].set_title
-    ("Executive Orders Signed by President, " +
-     "with Average Approval as a scatter plot")
+    sns.scatterplot(x="Orders", y="Average Approval",
+                    data=orders_vs_approval, ax=ax[2])
+    ax[0].set_title(
+        "Executive Orders Signed by President, hued by Average Approval")
+    ax[1].set_title(
+        "Executive Orders Signed by President, " +
+        "with Average Approval as a scatter plot")
+    ax[2].set_title(
+        "Executive Orders per President vs their Average Approval")
     ax[0].tick_params(axis="x", labelrotation=90)
     ax[1].tick_params(axis="x", labelrotation=90)
+    ax[2].tick_params(axis="x", labelrotation=90)
     fig.subplots_adjust(hspace=1)
     return fig
 
@@ -237,18 +248,23 @@ def make_ordersapprovalmonthlygraph(orders_vs_approval:
     signed during each month
     """
     sns.set_theme()
-    fig, ax = plt.subplots(2, 1, figsize=(12, 8))
+    fig, ax = plt.subplots(3, 1, figsize=(12, 12))
     orders_vs_approval["Year-Month"] = orders_vs_approval[
         "Year-Month"].astype(str)
-    sns.lineplot(x="Year-Month", y="Orders", data=orders_vs_approval, ax=ax[0])
+    sns.lineplot(x="Year-Month", y="Orders",
+                 data=orders_vs_approval, ax=ax[0])
     sns.barplot(x="Year-Month", y="Orders", data=orders_vs_approval, ax=ax[1])
     ax1 = ax[1].twinx()
     sns.lineplot(x="Year-Month", y="Average Approval",
                  data=orders_vs_approval, ax=ax1)
+    sns.scatterplot(x="Orders", y="Average Approval",
+                    data=orders_vs_approval, ax=ax[2])
     ax[0].set_title("Executive Orders Signed by Month")
     ax[1].set_title("Average Approval by Month")
+    ax[2].set_title("Executive Orders per Month vs Average Approval")
     ax[0].tick_params(axis="x", labelrotation=90)
     ax[1].tick_params(axis="x", labelrotation=90)
+    ax[2].tick_params(axis="x", labelrotation=90)
     fig.subplots_adjust(hspace=0.5)
     ax[0].set_xticks(ax[0].get_xticks()[::12])
     ax[1].set_xticks(ax[1].get_xticks()[::12])
@@ -292,6 +308,8 @@ def orders_congress_correlation(orders_vs_congress: pd.DataFrame) -> dict:
     house_democrats = orders_vs_congress["House Democrats"].to_numpy()
     senate_republicans = orders_vs_congress["Senate Republicans"].to_numpy()
     house_republicans = orders_vs_congress["House Republicans"].to_numpy()
+    president_affiliations = orders_vs_congress["President"] == "Democrats"
+    president = president_affiliations.astype(int).to_numpy()
     matching_congress = orders_vs_congress[
         "Matching Congress"].astype(int).to_numpy()
     with_president_senate = orders_vs_congress[
@@ -315,6 +333,9 @@ def orders_congress_correlation(orders_vs_congress: pd.DataFrame) -> dict:
     correlations["House Republicans"] = {
         "Pearson": pearsonr(orders, house_republicans),
         "Spearman": spearmanr(orders, house_republicans)
+    }
+    correlations["President Affiliation"] = {
+        "Point-Biserial": pointbiserialr(orders, president)
     }
     correlations["Matching Congress"] = {
         "Point-Biserial": pointbiserialr(orders, matching_congress)
@@ -396,7 +417,7 @@ def main():
     president_affiliation = np.array(["Democrats", "Democrats", "Democrats",
                                       "Democrats", "Democrats", "Democrats",
                                       "Democrats", "Democrats", "Democrats",
-                                      "Repulicans", "Republicans",
+                                      "Republicans", "Republicans",
                                       "Republicans", "Republicans",
                                       "Democrats", "Democrats", "Democrats",
                                       "Democrats", "Republicans",
