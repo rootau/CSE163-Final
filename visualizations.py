@@ -467,20 +467,20 @@ def main():
     for category, stats in congress_correlations.items():
         for name, corr in stats.items():
             congress_correlations[category][name] = "(Correlation: " \
-                f"{float(corr[0])}, p-value: {float(corr[1])})"
+                f"{float(corr[0]):.3f}, p-value: {float(corr[1]):.3f})"
 
     approval_correlations = orders_approval_correlation(
         president_orders_vs_approval, monthly_orders_vs_approval)
     for category, stats in approval_correlations.items():
         for name, corr in stats.items():
             approval_correlations[category][name] = "(Correlation: " \
-                f"{float(corr[0])}, p-value: {float(corr[1])})"
+                f"{float(corr[0]):.3f}, p-value: {float(corr[1]):.3f})"
 
     periods_correlations = orders_periods_correlation(orders_periods)
     for category, stats in periods_correlations.items():
         for name, corr in stats.items():
             periods_correlations[category][name] = "(Correlation: " \
-                f"{float(corr[0])}, p-value: {float(corr[1])})"
+                f"{float(corr[0]):.3f}, p-value: {float(corr[1]):.3f})"
 
     correlations = congress_correlations | approval_correlations
     correlations = correlations | periods_correlations
