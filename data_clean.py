@@ -188,11 +188,16 @@ def clean_approval(approval_path: str) -> pd.DataFrame:
 
     approval = approval[has_approval & has_party].copy()
 
-    approval["Approving"] = pd.to_numeric(approval["Approving"], errors="coerce")
-    approval["Disapproving"] = pd.to_numeric(approval["Disapproving"], errors="coerce")
-    approval["Unsure/NoData"] = pd.to_numeric(approval["Unsure/NoData"], errors="coerce")
-    approval["Democrats Approving"] = pd.to_numeric(approval["Democrats Approving"], errors="coerce")
-    approval["Independents Approving"] = pd.to_numeric(approval["Independents Approving"], errors="coerce")
+    approval["Approving"] = pd.to_numeric(approval["Approving"],
+                                          errors="coerce")
+    approval["Disapproving"] = pd.to_numeric(approval["Disapproving"],
+                                             errors="coerce")
+    approval["Unsure/NoData"] = pd.to_numeric(approval["Unsure/NoData"],
+                                              errors="coerce")
+    approval["Democrats Approving"] = pd.to_numeric(approval["Democrats Approving"],
+                                                    errors="coerce")
+    approval["Independents Approving"] = pd.to_numeric(approval["Independents Approving"],
+                                                       errors="coerce")
     approval["Republicans Approving"] = pd.to_numeric(approval["Republicans Approving"], errors="coerce")
 
     return approval
