@@ -41,9 +41,8 @@ Creates the visualizations for our data showcasing a visual description of any d
 ## How to run:
 
 
-To get the data in a usable state where we can then turn the data into usable data the user must run the data through data_clean.py. 
+First, run data_clean.py to make sure the data is turned into a usable format for the other files. They will be created as Cleaned_[data].csv.
 
+To get summaries of data to catagorize run summary.py, which prints the summaries of all cleaned data sets.
 
-To get summaries of data to catagorize through and convert into visualizations the user has to run summary.py
-
-To get graphs and correlations run visualizations.py
+To get graphs and correlations run visualizations.py, which performs merges of the data, creates graphs, and creates a table of correlation values.
