@@ -46,5 +46,3 @@ To get data in usable state run data_clean.py
 To get summaries of data to catagorize run summary.py
 
 To get graphs and correlations run visualizations.py
-
-## Others:
