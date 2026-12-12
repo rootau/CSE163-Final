@@ -2,6 +2,7 @@
 
 ## Instalation requirements:
 
+### Libraries:
 data_clean\
 matplotlib.pyplot\
 numpy\
@@ -13,6 +14,13 @@ seaborn\
 sklearn\
 tabulate\
 visualizations
+
+### Data:
+Data of presidental approval ratings\
+Data of House of Representatives affiliation\
+Data of Senate affilation\
+Data of executive orders
+
 
 
 ## File Descriptions:
