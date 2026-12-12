@@ -9,7 +9,7 @@ numpy\
 pathlib\
 scipy\
 sklearn\
-tabulate\
+tabulate
 
 
 ## File Descriptions:
