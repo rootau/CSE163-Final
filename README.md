@@ -3,7 +3,6 @@
 ## Instalation requirements:
 
 ### Libraries:
-data_clean\
 matplotlib.pyplot\
 numpy\
 pandas\
@@ -12,8 +11,7 @@ re\
 scipy\
 seaborn\
 sklearn\
-tabulate\
-visualizations
+tabulate
 
 ### Data:
 Data of presidental approval ratings\
@@ -42,5 +40,11 @@ This file tests our cleaned data to ensure it matches the expected formatting.
 Creates the visualizations for our data showcasing a visual description of any data we are seeking to research and categorize. 
 
 ## How to run:
+
+To get data in usable state run data_clean.py
+
+To get summaries of data to catagorize run summary.py
+
+To get graphs and correlations run visualizations.py
 
 ## Others:
