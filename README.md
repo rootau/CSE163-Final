@@ -45,4 +45,4 @@ First, run data_clean.py to make sure the data is turned into a usable format fo
 
 To get summaries of data to catagorize run summary.py, which prints the summaries of all cleaned data sets.
 
-To get graphs and correlations run visualizations.py, which performs merges of the data, creates graphs, and creates a table of correlation values.
+To get graphs and correlations run visualizations.py, which performs merges of the data, creates graphs, and creates a table of correlation values. 
