@@ -1,6 +1,6 @@
 # Executive Orders and Their Impacts on Presidency
 
-## Instalation requirments:
+## Instalation requirements:
 
 pandas\
 matplotlib.pyplot\
