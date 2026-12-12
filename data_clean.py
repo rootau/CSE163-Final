@@ -194,11 +194,12 @@ def clean_approval(approval_path: str) -> pd.DataFrame:
                                              errors="coerce")
     approval["Unsure/NoData"] = pd.to_numeric(approval["Unsure/NoData"],
                                               errors="coerce")
-    approval["Democrats Approving"] = pd.to_numeric(approval["Democrats Approving"],
-                                                    errors="coerce")
-    approval["Independents Approving"] = pd.to_numeric(approval["Independents Approving"],
-                                                       errors="coerce")
-    approval["Republicans Approving"] = pd.to_numeric(approval["Republicans Approving"], errors="coerce")
+    approval["Democrats Approving"] = pd.to_numeric(
+        approval["Democrats Approving"], errors="coerce")
+    approval["Independents Approving"] = pd.to_numeric(
+        approval["Independents Approving"], errors="coerce")
+    approval["Republicans Approving"] = pd.to_numeric(
+        approval["Republicans Approving"], errors="coerce")
 
     return approval
 
