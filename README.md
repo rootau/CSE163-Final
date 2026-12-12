@@ -2,14 +2,17 @@
 
 ## Instalation requirements:
 
-pandas\
+data_clean\
 matplotlib.pyplot\
-seaborn\
 numpy\
+pandas\
 pathlib\
+re\
 scipy\
+seaborn\
 sklearn\
-tabulate
+tabulate\
+visualizations
 
 
 ## File Descriptions:
