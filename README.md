@@ -10,7 +10,6 @@ pathlib\
 re\
 scipy\
 seaborn\
-sklearn\
 tabulate
 
 ### Data:
